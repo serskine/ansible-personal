@@ -1,0 +1,6 @@
+---
+- name: Restart personal website
+  ansible.builtin.systemd:
+    name: personal-website
+    daemon_reload: true
+    state: restarted

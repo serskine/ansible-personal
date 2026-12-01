@@ -1,0 +1,21 @@
+---
+- name: Bootstrap managed machines
+  hosts: all
+  gather_facts: false
+  roles:
+    - bootstrap
+
+- name: Configure server
+  hosts: servers
+  gather_facts: false
+  roles:
+    - server
+    - role: website
+      become: true
+      when: website_enabled | default(false) | bool
+
+- name: Configure arcade machines
+  hosts: arcade
+  gather_facts: false
+  roles:
+    - arcade

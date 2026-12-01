@@ -1,0 +1,78 @@
+---
+- name: Check website configuration
+  ansible.builtin.assert:
+    that:
+      - website_hostname is defined and website_hostname | length > 0
+      - website_recipient is defined and website_recipient | length > 0
+      - website_sender is defined and website_sender | length > 0
+      - website_smtp_host is defined and website_smtp_host | length > 0
+      - website_smtp_username is defined and website_smtp_username | length > 0
+      - website_smtp_password is defined and website_smtp_password | length > 0
+      - website_turnstile_site_key is defined and website_turnstile_site_key | length > 0
+      - website_turnstile_secret is defined and website_turnstile_secret | length > 0
+      - website_smtp_port | int > 0 and website_smtp_port | int < 65536
+    fail_msg: "Set all website variables before enabling the website role; see README.md."
+- name: Install website runtime
+  ansible.builtin.apt:
+    name:
+      - python3
+      - gunicorn
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create website service group
+  ansible.builtin.group:
+    name: personal-website
+    system: true
+
+- name: Create website service account
+  ansible.builtin.user:
+    name: personal-website
+    group: personal-website
+    system: true
+    create_home: false
+    shell: /usr/sbin/nologin
+
+- name: Create website application directory
+  ansible.builtin.file:
+    path: /opt/personal-website
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Install website application
+  ansible.builtin.copy:
+    src: app.py
+    dest: /opt/personal-website/app.py
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart personal website
+
+- name: Install private website configuration
+  ansible.builtin.template:
+    src: config.json.j2
+    dest: /opt/personal-website/config.json
+    owner: root
+    group: personal-website
+    mode: '0640'
+  no_log: true
+  notify: Restart personal website
+
+- name: Install website service
+  ansible.builtin.copy:
+    src: personal-website.service
+    dest: /etc/systemd/system/personal-website.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart personal website
+
+- name: Enable and start website service
+  ansible.builtin.systemd:
+    name: personal-website
+    daemon_reload: true
+    enabled: true
+    state: started

@@ -1,0 +1,11 @@
+{{ {
+  'hostname': website_hostname,
+  'recipient': website_recipient,
+  'sender': website_sender,
+  'smtp_host': website_smtp_host,
+  'smtp_port': website_smtp_port | int,
+  'smtp_username': website_smtp_username,
+  'smtp_password': website_smtp_password,
+  'turnstile_site_key': website_turnstile_site_key,
+  'turnstile_secret': website_turnstile_secret
+} | to_json }}

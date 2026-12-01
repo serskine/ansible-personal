@@ -1,0 +1,20 @@
+[Unit]
+Description=Personal welcome website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=personal-website
+Group=personal-website
+WorkingDirectory=/opt/personal-website
+ExecStart=/usr/bin/gunicorn --workers 2 --timeout 60 --bind 127.0.0.1:8080 app:application
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
